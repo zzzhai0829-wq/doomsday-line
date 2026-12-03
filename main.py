@@ -21,6 +21,10 @@ def check_prediction(text: str) -> None:
         raise ValueError("prediction must be non-empty with no leading/trailing whitespace")
     if "\n" in text or "\r" in text:
         raise ValueError("prediction must be a single line")
+    if any(ord(ch) < 0x20 for ch in text):
+        raise ValueError("prediction must not contain control characters")
+    # The gate reads UTF-8: make sure the line encodes cleanly before writing.
+    text.encode("utf-8")
     if len(text) > MAX_CHARS:
         raise ValueError(f"prediction is {len(text)} characters, over the {MAX_CHARS} limit")
 
